@@ -1,0 +1,70 @@
+=== 1. Descriptive statistics ===
+
+Study hours: [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0]
+  mean                = 2.8125
+  median              = 2.7500
+  population variance = 1.5586
+  sample variance     = 1.7812
+  population std dev  = 1.2484
+  sample std dev      = 1.3346
+
+Quiz marks: [42, 48, 55, 62, 68, 74, 81, 88]
+  mean                = 64.7500
+  median              = 65.0000
+  population variance = 225.1875
+  sample variance     = 257.3571
+  population std dev  = 15.0062
+  sample std dev      = 16.0424
+
+=== 2. Dot product, covariance, correlation ===
+  dot([1, 2, 3], [4, 5, 6])       = 32
+  dot(hours, marks)          = 1606.0
+  population covariance      = 18.6406
+  sample covariance          = 21.3036
+  Pearson correlation        = 0.9950
+
+=== 3. Outlier test (5.0 -> 25.0) ===
+
+Hours with outlier: [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 25.0]
+  mean                = 5.3125
+  median              = 2.7500
+  population variance = 56.2461
+  sample variance     = 64.2812
+  population std dev  = 7.4997
+  sample std dev      = 8.0176
+  correlation with marks     = 0.6821
+
+=== 4. Constant vector test ===
+
+Constant hours: [5, 5, 5, 5, 5, 5, 5, 5]
+  mean                = 5.0000
+  median              = 5.0000
+  population variance = 0.0000
+  sample variance     = 0.0000
+  population std dev  = 0.0000
+  sample std dev      = 0.0000
+  correlation with marks     = undefined (a list has zero standard deviation)
+
+=== 5. Gradient descent: marks = w*hours + b (100 iterations) ===
+
+  learning rate 0.01
+    iteration   0: loss = 4417.75
+    iteration   1: loss = 2821.59
+    iteration   5: loss = 531.238
+    iteration  10: loss = 143.193
+    iteration  50: loss = 79.627
+    iteration 100: loss = 59.424
+    final w = 17.5818, b = 12.4877
+
+  learning rate 0.1
+    iteration   0: loss = 4417.75
+    iteration   1: loss = 4976.72
+    iteration   5: loss = 8060.83
+    iteration  10: loss = 14836.9
+    iteration  50: loss = 2.04106e+06
+    iteration 100: loss = 9.66391e+08
+    final w = -9252.8, b = -2766.69
+
+  exact least squares: w = 11.9599, b = 31.1128, loss = 2.2475
+
+Plot saved to outputs/loss_vs_iteration.png
