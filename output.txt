@@ -1,46 +1,61 @@
-=== PART A: Classification (wine dataset) ===
-Features: 13 chemical measurements; target: cultivar ['class_0', 'class_1', 'class_2']
-Rows: 178; class counts: [59, 71, 48]
-Development rows: 133, held-out test rows: 45
+=== Split strategy ===
+Dataset: wine, 178 rows, 13 features, classes ['class_0', 'class_1', 'class_2']
+Stratified 75/25 split -> development 133 rows, held-out test 45 rows
+Class counts  development: [44, 53, 36]  test: [15, 18, 12]
+Development folds: StratifiedKFold(5, shuffle=True, random_state=42)
 
-5-fold cross-validation accuracy on development data (scaler fitted inside each fold):
-  Baseline (most frequent)   mean = 0.3986  std = 0.0187
-  Logistic regression        mean = 0.9849  std = 0.0185
-  KNN (k=5)                  mean = 0.9550  std = 0.0362
-  SVM (RBF)                  mean = 0.9923  std = 0.0154
+=== 1. Compare depths 1, 3, 5 (cross-validation on development folds) ===
+  max_depth=1: macro F1 mean = 0.5019  std = 0.0398
+  max_depth=3: macro F1 mean = 0.9130  std = 0.0531
+  max_depth=5: macro F1 mean = 0.9052  std = 0.0537
 
-Selected model (best validation accuracy): SVM (RBF)
-Held-out test accuracy: 0.9778
-Confusion matrix (rows = true class, columns = predicted):
-[[15  0  0]
- [ 0 18  0]
- [ 0  1 11]]
-Example predictions (category labels): ['class_0', 'class_1', 'class_0', 'class_0', 'class_1']
+=== 2. Shallow vs unrestricted tree: training vs development score ===
+  shallow (depth 1)    train accuracy = 0.6692   validation accuracy = 0.6393
+  unrestricted (None)  train accuracy = 1.0000   validation accuracy = 0.9026
 
-Observation check: KNN WITHOUT scaling, CV accuracy = 0.6769 (with scaling = 0.9550)
+=== 3. Grid search: max_depth x min_samples_leaf (development folds only) ===
+  Top 5 candidates (macro F1):
+    {'max_depth': 3, 'min_samples_leaf': 1}  mean = 0.9130
+    {'max_depth': 3, 'min_samples_leaf': 3}  mean = 0.9121
+    {'max_depth': 4, 'min_samples_leaf': 3}  mean = 0.9121
+    {'max_depth': 5, 'min_samples_leaf': 3}  mean = 0.9121
+    {'max_depth': None, 'min_samples_leaf': 3}  mean = 0.9121
+  Selected: {'max_depth': 3, 'min_samples_leaf': 1}  (CV macro F1 = 0.9130)
 
+=== 4. Held-out test evaluation of the selected tree (used once) ===
+Test accuracy = 0.9556
+Test macro F1 = 0.9565
 
-=== PART B: Regression ===
-B1. Diabetes teaching dataset
-Features: ['age', 'sex', 'bmi', 'bp', 's1', 's2', 's3', 's4', 's5', 's6'] (already standardised by scikit-learn)
-Target: disease progression one year after baseline (number), rows = 442
+Confusion matrix (rows = true class, columns = predicted class):
+                    pred class_0  pred class_1  pred class_2  
+  true class_0       14            1             0             
+  true class_1       0             18            0             
+  true class_2       0             1             11            
 
-5-fold cross-validation on development split (R^2, MAE):
-  Dummy (predict mean)   R2 = -0.0353   MAE =  66.58
-  Linear regression      R2 =  0.4494   MAE =  45.59
-  Polynomial degree 2    R2 =  0.3032   MAE =  50.07
-  Polynomial degree 3    R2 = -6405.3512   MAE = 2148.09
+Per-class scores:
+              precision    recall  f1-score   support
 
-Selected model (best validation R2): Linear regression
-Held-out test R2 = 0.4849, MAE = 41.55
-Example predictions (numbers): [137.9, 182.5, 129.9, 292.6, 124.9]
-  Polynomial degree 2: train R2 = 0.6048, test R2 = 0.4242
-  Polynomial degree 3: train R2 = 0.9093, test R2 = -38.5284
+     class_0     1.0000    0.9333    0.9655        15
+     class_1     0.9000    1.0000    0.9474        18
+     class_2     1.0000    0.9167    0.9565        12
 
-B2. Small synthetic dataset (15 rows): y = 2*x + 5 + noise
-Development rows: 10, test rows: 5
-  Dummy (predict mean)   train R2 =  0.0000   test R2 =   -0.0326
-  Linear regression      train R2 =  0.9627   test R2 =    0.9683
-  Polynomial degree 5    train R2 =  0.9785   test R2 =    0.6370
+    accuracy                         0.9556        45
+   macro avg     0.9667    0.9500    0.9565        45
+weighted avg     0.9600    0.9556    0.9559        45
 
-Plot saved to outputs/synthetic_regression.png
+Mistakes: 2 of 45
+  test row 28: true = class_0, predicted = class_1
+  test row 38: true = class_2, predicted = class_1
+
+Plots saved to outputs/selected_tree.png and outputs/confusion_matrix.png
+
+=== 5. Regression metrics on a small numeric example ===
+  actual    = [3.0, 5.0, 7.0, 9.0, 11.0]
+  predicted = [2.5, 5.5, 6.0, 10.0, 11.0]
+  errors    = [-0.5, 0.5, -1.0, 1.0, 0.0]
+  MAE  = 0.6000   (hand: 0.6000)
+  MSE  = 0.5000   (hand: 0.5000)
+  RMSE = 0.7071
+  R2   = 0.9375
+  After one big miss (last prediction 11 -> 21): MAE = 2.6000, RMSE = 4.5277
+  Edge case, constant target: R2 = 1.0 for a perfect fit; with errors sklearn returns 0.0 (R2 is not meaningful here)
